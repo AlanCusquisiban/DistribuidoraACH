@@ -1,0 +1,73 @@
+<div class="container mt-4">
+    <h4 class="mb-3"><i class="bi bi-speedometer2"></i> Dashboard</h4>
+
+    <div class="row g-3 mb-3" *ngIf="resumen() != null">
+        <div class="col-6 col-md">
+            <div class="card h-100">
+                <div class="card-body">
+                    <small class="text-muted"><i class="bi bi-cash-stack"></i> Ingresos totales</small>
+                    <h4 class="mb-0">S/ {{ resumen().ingresosTotales | number:'1.2-2' }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card h-100">
+                <div class="card-body">
+                    <small class="text-muted"><i class="bi bi-receipt"></i> Ventas</small>
+                    <h4 class="mb-0">{{ resumen().totalVentas }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card h-100">
+                <div class="card-body">
+                    <small class="text-muted"><i class="bi bi-book"></i> Libros en catálogo</small>
+                    <h4 class="mb-0">{{ resumen().totalLibros }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card h-100">
+                <div class="card-body">
+                    <small class="text-muted"><i class="bi bi-house-door"></i> Stock central</small>
+                    <h4 class="mb-0">{{ resumen().stockCentral }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card h-100">
+                <div class="card-body">
+                    <small class="text-muted"><i class="bi bi-shop"></i> Stock en ferias</small>
+                    <h4 class="mb-0">{{ resumen().stockFerias }}</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header"><h6 class="mb-0">Ingresos por colegio (S/)</h6></div>
+                <div class="card-body">
+                    <div class="contenedor-grafico"><canvas id="graficoColegios"></canvas></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header"><h6 class="mb-0">Ingresos por método de pago</h6></div>
+                <div class="card-body">
+                    <div class="contenedor-grafico"><canvas id="graficoMetodos"></canvas></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header"><h6 class="mb-0">Stock en almacén central por libro (unidades)</h6></div>
+                <div class="card-body">
+                    <div class="contenedor-grafico"><canvas id="graficoStock"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

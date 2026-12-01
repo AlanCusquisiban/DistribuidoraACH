@@ -1,0 +1,40 @@
+<div class="modal-header">
+    <h5 class="modal-title" *ngIf="id == 0"><i class="bi bi-plus-circle"></i> Nueva Feria</h5>
+    <h5 class="modal-title" *ngIf="id != 0"><i class="bi bi-pencil"></i> Editar Feria</h5>
+    <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+</div>
+<div class="modal-body">
+    <div class="row g-3">
+        <div class="col-md-12">
+            <label class="form-label">Nombre de la feria</label>
+            <input type="text" id="nombreFeria" class="form-control">
+        </div>
+        <div class="col-md-12">
+            <label class="form-label">Colegio</label>
+            <select id="idColegio" class="form-select">
+                <option value="0">-- Seleccione --</option>
+                <option *ngFor="let c of colegios()" [value]="c.idColegio" [selected]="c.idColegio == feria()?.colegio?.idColegio">{{ c.nombreColegio }}</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Fecha Inicio</label>
+            <input type="date" id="fechaInicio" class="form-control">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Fecha Fin</label>
+            <input type="date" id="fechaFin" class="form-control">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Estado</label>
+            <select id="estado" class="form-select" [disabled]="id == 0">
+                <option value="Programada">Programada</option>
+                <option value="En curso">En curso</option>
+                <option value="Finalizada">Finalizada</option>
+            </select>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-secondary" (click)="activeModal.dismiss()"><i class="bi bi-x-circle"></i> Cancelar</button>
+    <button class="btn btn-primary" (click)="guardar()"><i class="bi bi-save"></i> Guardar</button>
+</div>

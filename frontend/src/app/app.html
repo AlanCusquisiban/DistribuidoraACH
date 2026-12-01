@@ -1,0 +1,51 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary" *ngIf="sesion() != null">
+    <div class="container-fluid">
+        <a class="navbar-brand" routerLink="/inicio"><i class="bi bi-book-half"></i> Distribuidora A&amp;CH</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" routerLink="/inicio" routerLinkActive="active"><i class="bi bi-house"></i> Inicio</a>
+                </li>
+                <ng-container *ngIf="sesion().rol == 'ADMINISTRADOR'">
+                    <li class="nav-item">
+                        <a class="nav-link" routerLink="/dashboard" routerLinkActive="active"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" routerLink="/libros" routerLinkActive="active"><i class="bi bi-book"></i> Libros</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" routerLink="/colegios" routerLinkActive="active"><i class="bi bi-building"></i> Colegios</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" routerLink="/convenios" routerLinkActive="active"><i class="bi bi-file-earmark-text"></i> Convenios</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" routerLink="/ferias" routerLinkActive="active"><i class="bi bi-calendar-event"></i> Ferias</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" routerLink="/caja" routerLinkActive="active"><i class="bi bi-cash-coin"></i> Caja</a>
+                    </li>
+                </ng-container>
+                <ng-container *ngIf="sesion().rol == 'VENDEDOR'">
+                    <li class="nav-item">
+                        <a class="nav-link" routerLink="/ventas" routerLinkActive="active"><i class="bi bi-cart"></i> Ventas</a>
+                    </li>
+                </ng-container>
+                <ng-container *ngIf="sesion().rol == 'ALMACEN'">
+                    <li class="nav-item">
+                        <a class="nav-link" routerLink="/inventario" routerLinkActive="active"><i class="bi bi-box-seam"></i> Inventario</a>
+                    </li>
+                </ng-container>
+            </ul>
+            <span class="navbar-text text-white me-3">
+                <i class="bi bi-person-circle"></i> {{ sesion().nombres }} ({{ sesion().rol }})
+            </span>
+            <button class="btn btn-outline-light btn-sm" (click)="salir()"><i class="bi bi-box-arrow-right"></i> Salir</button>
+        </div>
+    </div>
+</nav>
+
+<router-outlet></router-outlet>

@@ -1,0 +1,25 @@
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header text-center bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-book"></i> Distribuidora A&amp;CH</h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Usuario</label>
+                        <input type="text" id="usuarioLogin" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" id="contrasena" class="form-control" (keyup.enter)="ingresar()">
+                    </div>
+                    <div class="alert alert-danger py-2" *ngIf="mensaje() != ''">{{ mensaje() }}</div>
+                    <button class="btn btn-primary w-100" (click)="ingresar()">
+                        <i class="bi bi-box-arrow-in-right"></i> Ingresar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

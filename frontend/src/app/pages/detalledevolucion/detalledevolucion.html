@@ -1,0 +1,34 @@
+<div class="modal-header">
+    <h5 class="modal-title"><i class="bi bi-arrow-return-left"></i> Registrar devolución</h5>
+    <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+</div>
+<div class="modal-body">
+    <div class="row g-3">
+        <div class="col-md-12">
+            <label class="form-label">Feria y libro</label>
+            <select id="idInventarioFeria" class="form-select" (change)="cambiarItem()">
+                <option value="0">-- Seleccione --</option>
+                <option *ngFor="let item of stockFerias()" [value]="item.idInventarioFeria" [selected]="item.idInventarioFeria == id">{{ item.feria.nombreFeria }} - {{ item.texto.titulo }}</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Stock en feria</label>
+            <input type="text" class="form-control" [value]="stockDisponible()" disabled>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Buen estado</label>
+            <input type="number" id="cantidadBuena" class="form-control" min="0" step="1" value="0">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Dañados (merma)</label>
+            <input type="number" id="cantidadDanada" class="form-control" min="0" step="1" value="0">
+        </div>
+        <div class="col-md-12">
+            <small class="text-muted">Los libros en buen estado regresan al almacén central. Los dañados se registran como merma.</small>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-secondary" (click)="activeModal.dismiss()"><i class="bi bi-x-circle"></i> Cancelar</button>
+    <button class="btn btn-warning" (click)="guardar()"><i class="bi bi-save"></i> Registrar</button>
+</div>
