@@ -10,6 +10,8 @@ import { Principalventa } from './pages/principalventa/principalventa';
 import { Principalcaja } from './pages/principalcaja/principalcaja';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { rolguard } from './configuracion/rolguard';
+import { Principalcliente } from './pages/principalcliente/principalcliente';
+
 
 export const routes: Routes = [
     { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -23,5 +25,6 @@ export const routes: Routes = [
     { path: 'ferias', component: Principalferia, canActivate: [rolguard], data: { roles: ['ADMINISTRADOR'] } },
     { path: 'inventario', component: Principalinventario, canActivate: [rolguard], data: { roles: ['ALMACEN'] } },
     { path: 'ventas', component: Principalventa, canActivate: [rolguard], data: { roles: ['VENDEDOR'] } },
-    { path: '**', redirectTo: 'login' }
+    { path: 'clientes', component: Principalcliente, canActivate: [rolguard], data: { roles: ['ADMINISTRADOR', 'VENDEDOR'] } },
+    { path: '**', redirectTo: 'login' },
 ];

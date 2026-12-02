@@ -93,7 +93,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/colegios/**", "/libros/**", "/convenios/**",
-                                "/ferias/**", "/inventario/**", "/ventas/**", "/pagos/**", "/caja/**", "/auth/usuarios")
+                                "/ferias/**", "/inventario/**", "/ventas/**", "/pagos/**", "/caja/**", "/auth/usuarios"
+                                , "/clientes/**", "/catalogos/**", "/comprobantes/**")
                                 .hasAnyRole("ADMINISTRADOR", "VENDEDOR", "ALMACEN")
                         .requestMatchers("/ventas/**").hasAnyRole("ADMINISTRADOR", "VENDEDOR")
                         .requestMatchers("/inventario/**").hasAnyRole("ADMINISTRADOR", "ALMACEN")

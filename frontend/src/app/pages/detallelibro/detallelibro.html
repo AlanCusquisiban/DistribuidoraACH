@@ -5,6 +5,14 @@
 </div>
 <div class="modal-body">
     <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Código Interno</label>
+            <input type="text" id="codigoProducto" class="form-control" placeholder="Ej. LIB-0006">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Código SUNAT (UNSPSC)</label>
+            <input type="text" id="codigoSunat" class="form-control" value="55101500">
+        </div>
         <div class="col-md-12">
             <label class="form-label">Título</label>
             <input type="text" id="titulo" class="form-control">
@@ -20,6 +28,18 @@
                 <option value="Inicial">Inicial</option>
                 <option value="Primaria">Primaria</option>
                 <option value="Secundaria">Secundaria</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Unidad de Medida (Cat. 03)</label>
+            <select id="unidadMedida" class="form-select">
+                <option *ngFor="let u of unidades()" [value]="u.codigo">{{ u.codigo }} - {{ u.descripcion }}</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Afectación IGV (Cat. 07)</label>
+            <select id="tipoAfectacionIgv" class="form-select">
+                <option *ngFor="let a of afectaciones()" [value]="a.codigo">{{ a.codigo }} - {{ a.descripcion }} ({{ a.porcentajeIgv }}%)</option>
             </select>
         </div>
         <div class="col-md-6">

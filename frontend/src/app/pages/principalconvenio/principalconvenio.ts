@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Convenioservice } from '../../services/convenioservice';
 import { Colegioservice } from '../../services/colegioservice';
+import { Alertaservice } from '../../services/alertaservice';
 import { ConvenioPrecio } from '../../models/ConvenioPrecio';
 import { InstitucionEducativa } from '../../models/InstitucionEducativa';
 import { Detalleconvenio } from '../detalleconvenio/detalleconvenio';
@@ -17,6 +18,7 @@ import $ from 'jquery';
 export class Principalconvenio implements OnInit {
   private convenioservice = inject(Convenioservice);
   private colegioservice = inject(Colegioservice);
+  private alerta = inject(Alertaservice);
   private modalService = inject(NgbModal);
   lista = signal<ConvenioPrecio[]>([]);
   colegios = signal<InstitucionEducativa[]>([]);
@@ -82,16 +84,22 @@ export class Principalconvenio implements OnInit {
   }
 
   eliminar(obj: ConvenioPrecio) {
-    if (confirm("¿Desea eliminar el convenio de " + obj.texto.titulo + " para " + obj.colegio.nombreColegio + "?")) {
-      this.convenioservice.eliminar(obj.idConvenio).subscribe({
-        next: (data) => {
-          alert(data);
-          this.buscar();
-        },
-        error: (err) => {
-          console.log(err.message);
-        }
-      });
-    }
+    this.alerta.confirmar(
+      "¿Desea eliminar el convenio de " + obj.texto.titulo + " para " + obj.colegio.nombreColegio + "?",
+      "Eliminar convenio"
+    ).then((ok) => {
+      if (ok) {
+        this.convenioservice.eliminar(obj.idConvenio).subscribe({
+          next: (data) => {
+            this.alerta.exito(data);
+            this.buscar();
+          },
+          error: (err) => {
+            this.alerta.error("No se pudo eliminar el convenio");
+            console.log(err.message);
+          }
+        });
+      }
+    });
   }
 }

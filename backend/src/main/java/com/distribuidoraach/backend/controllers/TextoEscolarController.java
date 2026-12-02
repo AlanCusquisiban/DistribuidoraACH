@@ -42,14 +42,18 @@ public class TextoEscolarController {
         return this.textoService.listarTitulo(tit);
     }
 
-    @CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "http://localhost:4200")
     @PostMapping
     public TextoEscolarModel registrar(@RequestBody TextoEscolarModel txt) {
         TextoEscolarModel e = new TextoEscolarModel();
+        e.setCodigoProducto(txt.getCodigoProducto());
+        e.setCodigoSunat(txt.getCodigoSunat() != null && !txt.getCodigoSunat().isBlank() ? txt.getCodigoSunat() : "55101500");
         e.setTitulo(txt.getTitulo());
         e.setEditorial(txt.getEditorial());
         e.setNivel(txt.getNivel());
+        e.setUnidadMedida(txt.getUnidadMedida() != null && !txt.getUnidadMedida().isBlank() ? txt.getUnidadMedida() : "NIU");
         e.setPrecioBase(txt.getPrecioBase());
+        e.setTipoAfectacionIgv(txt.getTipoAfectacionIgv() != null && !txt.getTipoAfectacionIgv().isBlank() ? txt.getTipoAfectacionIgv() : "20");
         e.setEstado(1);
         return this.textoService.nuevo(e);
     }

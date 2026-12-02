@@ -50,6 +50,42 @@
                     <tr *ngIf="lista().length == 0">
                         <td colspan="7" class="text-center">No hay registros</td>
                     </tr>
+                </tbody><thead class="table-dark">
+                    <tr>
+                        <th>Código</th>
+                        <th>Título</th>
+                        <th>Editorial</th>
+                        <th>U.M.</th>
+                        <th>Afect. IGV</th>
+                        <th>Precio Base</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of lista()">
+                        <td>{{ item.codigoProducto || item.idTexto }}</td>
+                        <td>{{ item.titulo }} <small class="text-muted">({{ item.nivel }})</small></td>
+                        <td>{{ item.editorial }}</td>
+                        <td><span class="badge bg-secondary">{{ item.unidadMedida || 'NIU' }}</span></td>
+                        <td>
+                            <span class="badge bg-info text-dark" *ngIf="item.tipoAfectacionIgv == '10'">10 Gravado</span>
+                            <span class="badge bg-light text-dark border" *ngIf="item.tipoAfectacionIgv == '20'">20 Exonerado</span>
+                            <span class="badge bg-light text-dark border" *ngIf="item.tipoAfectacionIgv == '30'">30 Inafecto</span>
+                        </td>
+                        <td>S/ {{ item.precioBase | number:'1.2-2' }}</td>
+                        <td>
+                            <span class="badge bg-success" *ngIf="item.estado == 1">Activo</span>
+                            <span class="badge bg-danger" *ngIf="item.estado != 1">Inactivo</span>
+                        </td>
+                        <td>
+                            <button class="btn btn-warning btn-sm me-1" (click)="editar(item.idTexto)"><i class="bi bi-pencil"></i></button>
+                            <button class="btn btn-danger btn-sm" (click)="eliminar(item)"><i class="bi bi-trash"></i></button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="lista().length == 0">
+                        <td colspan="8" class="text-center">No hay registros</td>
+                    </tr>
                 </tbody>
             </table>
         </div>

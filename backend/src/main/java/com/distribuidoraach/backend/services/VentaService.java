@@ -61,6 +61,9 @@ public class VentaService {
     @Autowired
     IInventarioFeriaRepository inventarioFeriaRepository;
 
+    @Autowired
+    ComprobanteElectronicoService comprobanteService;
+
     public ArrayList<VentaModel> listarTodos() {
         return (ArrayList<VentaModel>) ventaRepository.findAll();
     }
@@ -149,6 +152,12 @@ public class VentaService {
         pago.setEstadoPago(estadoPago);
         pagoRepository.save(pago);
 
+        String tipoComp = datos.get("codigoTipoComprobante") != null
+                ? String.valueOf(datos.get("codigoTipoComprobante")) : "03";
+        Long idCliente = datos.get("idCliente") != null
+                ? ((Number) datos.get("idCliente")).longValue() : 1L;
+        comprobanteService.emitirDesdeVenta(venta.getIdVenta(), tipoComp, idCliente);
+        
         return venta;
     }
 

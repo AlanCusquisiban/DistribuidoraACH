@@ -35,12 +35,16 @@ public class TextoEscolarService {
         return textoRepository.save(texto);
     }
 
-    public TextoEscolarModel actualizar(TextoEscolarModel t, Long id) {
+public TextoEscolarModel actualizar(TextoEscolarModel t, Long id) {
         TextoEscolarModel r = textoRepository.findById(id).get();
+        r.setCodigoProducto(t.getCodigoProducto());
+        r.setCodigoSunat(t.getCodigoSunat());
         r.setTitulo(t.getTitulo());
         r.setEditorial(t.getEditorial());
         r.setNivel(t.getNivel());
+        r.setUnidadMedida(t.getUnidadMedida() != null ? t.getUnidadMedida() : "NIU");
         r.setPrecioBase(t.getPrecioBase());
+        r.setTipoAfectacionIgv(t.getTipoAfectacionIgv() != null ? t.getTipoAfectacionIgv() : "20");
         r.setEstado(t.getEstado());
         textoRepository.save(r);
         return r;

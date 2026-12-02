@@ -137,4 +137,185 @@ export class Comprobanteservice {
 
     doc.save("cierre_caja_" + caja.idCaja + ".pdf");
   }
+
+  generarSunat(comp: any, detalles: any[], pago?: any) {
+    const doc = new jsPDF();
+    let y = 18;
+    const emp = comp.empresa || {};
+    const cli = comp.cliente || {};
+    const tipo = comp.tipoComprobante || {};
+
+    // Cabecera emisor (izquierda)
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text(emp.razonSocial || "DISTRIBUIDORA A&CH E.I.R.L.", 15, y);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.text(emp.direccionFiscal || "", 15, y + 6);
+    doc.text((emp.distrito || "") + " - " + (emp.provincia || "") + " - " + (emp.departamento || "") + " (Ubigeo: " + (emp.ubigeo || "") + ")", 15, y + 11);
+    doc.text("Tel: " + (emp.telefono || "-") + "  |  Correo: " + (emp.correo || "-"), 15, y + 16);
+
+    // Recuadro oficial SUNAT (derecha)
+    doc.setDrawColor(40, 40, 40);
+    doc.rect(132, 12, 63, 27);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text("R.U.C. " + (emp.ruc || ""), 163.5, 19, { align: "center" });
+    doc.setFontSize(9);
+    let tituloComp = doc.splitTextToSize(tipo.descripcion || "COMPROBANTE ELECTRÓNICO", 58);
+    doc.text(tituloComp, 163.5, 25, { align: "center" });
+    doc.setFontSize(11);
+    doc.text(comp.numeroCompleto || "", 163.5, 35, { align: "center" });
+
+    y = 46;
+    doc.line(15, y, 195, y);
+    y += 6;
+
+    // Datos del cliente y emisión
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "bold");
+    doc.text("Cliente:", 15, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(cli.nombreRazonSocial || "CLIENTES VARIOS", 38, y);
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Fecha Emisión:", 132, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(new Date(comp.fechaEmision).toLocaleString(), 158, y);
+
+    y += 5;
+    doc.setFont("helvetica", "bold");
+    doc.text((cli.tipoDocumento?.abreviatura || "DOC") + ":", 15, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(cli.numeroDocumento || "00000000", 38, y);
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Moneda:", 132, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(comp.moneda == "PEN" ? "SOLES (PEN)" : (comp.moneda || "PEN"), 158, y);
+
+    y += 5;
+    doc.setFont("helvetica", "bold");
+    doc.text("Dirección:", 15, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(cli.direccion || "-", 38, y);
+
+    if (comp.venta != null) {
+      doc.setFont("helvetica", "bold");
+      doc.text("Colegio:", 132, y);
+      doc.setFont("helvetica", "normal");
+      doc.text(comp.venta.colegio?.nombreColegio || "-", 158, y);
+    }
+
+    // Referencia si es Nota de Crédito (07) o Nota de Débito (08)
+    if (comp.comprobanteReferencia != null) {
+      y += 7;
+      doc.setFillColor(245, 245, 245);
+      doc.rect(15, y - 4, 180, 14, "F");
+      doc.setFont("helvetica", "bold");
+      doc.text("Documento que modifica:", 18, y);
+      doc.setFont("helvetica", "normal");
+      doc.text(comp.comprobanteReferencia.numeroCompleto + " (" + (comp.comprobanteReferencia.tipoComprobante?.abreviatura || "") + ")", 62, y);
+      y += 5;
+      doc.setFont("helvetica", "bold");
+      doc.text("Motivo SUNAT:", 18, y);
+      doc.setFont("helvetica", "normal");
+      let mot = comp.motivoNota ? (comp.motivoNota.codigo + " - " + comp.motivoNota.descripcion) : "";
+      doc.text(mot + (comp.sustentoNota ? " | " + comp.sustentoNota : ""), 48, y);
+      y += 4;
+    }
+
+    y += 7;
+    // Cabecera tabla de descripción SUNAT
+    doc.setFillColor(33, 37, 41);
+    doc.rect(15, y - 4, 180, 7, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.text("#", 17, y);
+    doc.text("Cód.", 23, y);
+    doc.text("U.M.", 40, y);
+    doc.text("Cant.", 57, y, { align: "right" });
+    doc.text("Descripción", 60, y);
+    doc.text("V. Unit.", 142, y, { align: "right" });
+    doc.text("P. Unit.", 160, y, { align: "right" });
+    doc.text("IGV", 175, y, { align: "right" });
+    doc.text("Importe", 193, y, { align: "right" });
+
+    doc.setTextColor(0, 0, 0);
+    doc.setFont("helvetica", "normal");
+    y += 6;
+
+    for (let item of detalles) {
+      let descLineas = doc.splitTextToSize(item.descripcion || "", 64);
+      doc.text(String(item.orden), 17, y);
+      doc.text(item.codigoProducto || "-", 23, y);
+      doc.text(item.unidadMedida || "NIU", 40, y);
+      doc.text(Number(item.cantidad).toFixed(2), 57, y, { align: "right" });
+      doc.text(descLineas, 60, y);
+      doc.text(Number(item.valorUnitario).toFixed(2), 142, y, { align: "right" });
+      doc.text(Number(item.precioUnitario).toFixed(2), 160, y, { align: "right" });
+      doc.text(Number(item.igvItem).toFixed(2), 175, y, { align: "right" });
+      doc.text(Number(item.totalItem).toFixed(2), 193, y, { align: "right" });
+      y += Math.max(descLineas.length * 4.2, 5.5);
+    }
+
+    doc.line(15, y, 195, y);
+    y += 6;
+
+    // Totales SUNAT
+    doc.setFontSize(9);
+    const totales = [
+      ["OP. GRAVADA:", comp.opGravada],
+      ["OP. EXONERADA:", comp.opExonerada],
+      ["OP. INAFECTA:", comp.opInafecta],
+      ["I.G.V. (18%):", comp.totalIgv],
+      ["IMPORTE TOTAL:", comp.importeTotal]
+    ];
+    for (let t of totales) {
+      let esFinal = t[0] == "IMPORTE TOTAL:";
+      doc.setFont("helvetica", esFinal ? "bold" : "normal");
+      doc.setFontSize(esFinal ? 10 : 9);
+      doc.text(String(t[0]), 162, y, { align: "right" });
+      doc.text("S/ " + Number(t[1] || 0).toFixed(2), 193, y, { align: "right" });
+      y += 5.5;
+    }
+
+    y += 2;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.text("SON: " + this.montoEnLetras(Number(comp.importeTotal || 0)), 15, y);
+
+    if (pago != null) {
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.text("Método de pago: " + pago.metodoPago + (pago.codigoOperacion ? " | Cód. Op: " + pago.codigoOperacion : "") + " | Estado pago: " + pago.estadoPago, 15, y);
+    }
+
+    // Bloque de Aceptación SUNAT (CDR + Hash)
+    y += 8;
+    doc.setDrawColor(180, 180, 180);
+    doc.rect(15, y - 4, 180, 26);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.text("CONSTANCIA DE ACEPTACIÓN SUNAT (CDR)", 18, y);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.text("Estado SUNAT: " + (comp.estadoSunat || "ACEPTADO") + "   |   Código Respuesta: " + (comp.codigoRespuestaSunat || "0"), 18, y + 5);
+    doc.text("Respuesta: " + (comp.mensajeRespuestaSunat || "Comprobante aceptado"), 18, y + 10);
+    doc.text("Hash CPE: " + (comp.hashCpe || "-"), 18, y + 15);
+    let fechaCorta = comp.fechaEmision ? String(comp.fechaEmision).substring(0, 10) : "";
+    let resumenQr = [emp.ruc, tipo.codigo, comp.serie, comp.correlativo, Number(comp.totalIgv || 0).toFixed(2), Number(comp.importeTotal || 0).toFixed(2), fechaCorta, cli.tipoDocumento?.codigo || "0", cli.numeroDocumento || "00000000"].join("|");
+    doc.setFontSize(7);
+    doc.text("Representación impresa de " + (tipo.descripcion || "CPE") + " — " + resumenQr, 18, y + 20);
+
+    doc.save((comp.numeroCompleto || "comprobante_sunat") + ".pdf");
+  }
+
+  private montoEnLetras(monto: number): string {
+    let entero = Math.floor(monto);
+    let centavos = Math.round((monto - entero) * 100);
+    let centStr = String(centavos).padStart(2, "0");
+    return entero + " CON " + centStr + "/100 SOLES";
+  }
 }

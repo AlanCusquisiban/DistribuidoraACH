@@ -28,10 +28,16 @@
                     <li class="nav-item">
                         <a class="nav-link" routerLink="/caja" routerLinkActive="active"><i class="bi bi-cash-coin"></i> Caja</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" routerLink="/clientes" routerLinkActive="active"><i class="bi bi-people"></i> Clientes</a>
+                    </li>
                 </ng-container>
                 <ng-container *ngIf="sesion().rol == 'VENDEDOR'">
                     <li class="nav-item">
                         <a class="nav-link" routerLink="/ventas" routerLinkActive="active"><i class="bi bi-cart"></i> Ventas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" routerLink="/clientes" routerLinkActive="active"><i class="bi bi-people"></i> Clientes</a>
                     </li>
                 </ng-container>
                 <ng-container *ngIf="sesion().rol == 'ALMACEN'">

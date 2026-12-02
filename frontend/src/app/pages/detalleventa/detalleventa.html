@@ -1,10 +1,23 @@
 <ng-container *ngIf="id == 0">
     <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-cart-plus"></i> Nueva Venta</h5>
+        <h5 class="modal-title"><i class="bi bi-cart-plus"></i> Nueva Venta (SUNAT)</h5>
         <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
     </div>
     <div class="modal-body">
         <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Tipo de Comprobante (Cat. 01)</label>
+                <select id="tipoComprobante" class="form-select">
+                    <option value="03">03 - Boleta de Venta Electrónica (B001)</option>
+                    <option value="01">01 - Factura Electrónica (F001)</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Cliente</label>
+                <select id="idCliente" class="form-select">
+                    <option *ngFor="let c of clientes()" [value]="c.idCliente">{{ c.tipoDocumento.abreviatura }} {{ c.numeroDocumento }} - {{ c.nombreRazonSocial }}</option>
+                </select>
+            </div>
             <div class="col-md-6">
                 <label class="form-label">Colegio</label>
                 <select id="idColegio" class="form-select" (change)="cambiarColegio()">
@@ -103,7 +116,7 @@
     </div>
     <div class="modal-footer">
         <button class="btn btn-secondary" (click)="activeModal.dismiss()"><i class="bi bi-x-circle"></i> Cancelar</button>
-        <button class="btn btn-primary" (click)="guardar()" [disabled]="guardando()"><i class="bi bi-check-circle"></i> Registrar venta</button>
+        <button class="btn btn-primary" (click)="guardar()" [disabled]="guardando()"><i class="bi bi-check-circle"></i> Registrar y Emitir CPE</button>
     </div>
 </ng-container>
 
@@ -119,6 +132,75 @@
             <div class="col-md-6" *ngIf="pago() != null"><b>Pago:</b> {{ pago()?.metodoPago }} <span *ngIf="pago()?.codigoOperacion">({{ pago()?.codigoOperacion }})</span></div>
             <div class="col-md-6" *ngIf="pago() != null"><b>Estado:</b> {{ pago()?.estadoPago }}</div>
         </div>
+
+        <div class="card border-primary mb-3" *ngIf="comprobantes().length > 0">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2">
+                <span><i class="bi bi-patch-check"></i> Comprobantes Electrónicos SUNAT</span>
+                <button class="btn btn-light btn-sm" *ngIf="comprobantePrincipal() != null" (click)="abrirNota()">
+                    <i class="bi bi-file-earmark-diff"></i> Emitir NC / ND
+                </button>
+            </div>
+            <div class="card-body p-2">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Serie-Número</th>
+                            <th>Cliente</th>
+                            <th>Total</th>
+                            <th>Estado SUNAT</th>
+                            <th>PDF</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let c of comprobantes()">
+                            <td>{{ c.tipoComprobante.abreviatura }}</td>
+                            <td><b>{{ c.numeroCompleto }}</b></td>
+                            <td><small>{{ c.cliente.numeroDocumento }} - {{ c.cliente.nombreRazonSocial }}</small></td>
+                            <td>S/ {{ c.importeTotal | number:'1.2-2' }}</td>
+                            <td>
+                                <span class="badge bg-success" *ngIf="c.estadoSunat == 'ACEPTADO'">{{ c.estadoSunat }} (Cód. {{ c.codigoRespuestaSunat }})</span>
+                                <span class="badge bg-danger" *ngIf="c.estadoSunat == 'ANULADO'">ANULADO</span>
+                            </td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" (click)="imprimirComprobante(c)"><i class="bi bi-file-earmark-pdf"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="border-top mt-2 pt-2" *ngIf="mostrarFormNota()">
+                    <h6>Emitir Nota sobre {{ comprobantePrincipal()?.numeroCompleto }}</h6>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label">Tipo de Nota</label>
+                            <select id="tipoNota" class="form-select form-select-sm" (change)="cambiarTipoNota()">
+                                <option value="07">07 - Nota de Crédito (NC)</option>
+                                <option value="08">08 - Nota de Débito (ND)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Motivo SUNAT</label>
+                            <select id="idMotivo" class="form-select form-select-sm">
+                                <option *ngFor="let m of motivosNota()" [value]="m.idMotivo">{{ m.codigo }} - {{ m.descripcion }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Sustento</label>
+                            <input type="text" id="sustentoNota" class="form-control form-control-sm" placeholder="Detalle del motivo">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Monto ajuste (vacío = total)</label>
+                            <input type="number" id="montoAjuste" class="form-control form-control-sm" step="0.01" min="0">
+                        </div>
+                    </div>
+                    <div class="text-end mt-2">
+                        <button class="btn btn-primary btn-sm" (click)="emitirNota()"><i class="bi bi-send-check"></i> Emitir Nota SUNAT</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <table class="table table-sm">
             <thead class="table-light">
                 <tr>

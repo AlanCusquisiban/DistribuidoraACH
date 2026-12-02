@@ -8,6 +8,9 @@ import { Convenioservice } from '../../services/convenioservice';
 import { Inventarioservice } from '../../services/inventarioservice';
 import { Pagoservice } from '../../services/pagoservice';
 import { Authservice } from '../../services/authservice';
+import { Clienteservice } from '../../services/clienteservice';
+import { Catalogoservice } from '../../services/catalogoservice';
+import { Comprobantesunatservice } from '../../services/comprobantesunatservice';
 import { Comprobanteservice } from '../../services/comprobanteservice';
 import { InstitucionEducativa } from '../../models/InstitucionEducativa';
 import { FeriaEscolar } from '../../models/FeriaEscolar';
@@ -15,6 +18,8 @@ import { ConvenioPrecio } from '../../models/ConvenioPrecio';
 import { InventarioFeria } from '../../models/InventarioFeria';
 import { DetalleVenta } from '../../models/DetalleVenta';
 import { Pago } from '../../models/Pago';
+import { Cliente } from '../../models/Cliente';
+import { ComprobanteElectronico } from '../../models/ComprobanteElectronico';
 import $ from 'jquery';
 
 @Component({
@@ -33,10 +38,14 @@ export class Detalleventa implements OnInit {
   private inventarioservice = inject(Inventarioservice);
   private pagoservice = inject(Pagoservice);
   private authservice = inject(Authservice);
+  private clienteservice = inject(Clienteservice);
+  private catalogoservice = inject(Catalogoservice);
+  private comprobantesunat = inject(Comprobantesunatservice);
   private comprobanteservice = inject(Comprobanteservice);
 
   sesion = this.authservice.obtenerSesion();
   colegios = signal<InstitucionEducativa[]>([]);
+  clientes = signal<Cliente[]>([]);
   todasFerias: FeriaEscolar[] = [];
   ferias = signal<FeriaEscolar[]>([]);
   convenios = signal<ConvenioPrecio[]>([]);
@@ -50,46 +59,39 @@ export class Detalleventa implements OnInit {
 
   detalles = signal<DetalleVenta[]>([]);
   pago = signal<Pago | null>(null);
+  comprobantes = signal<ComprobanteElectronico[]>([]);
+  mostrarFormNota = signal(false);
+  motivosNota = signal<any[]>([]);
 
   ngOnInit(): void {
     if (this.id == 0) {
       this.colegioservice.lista().subscribe({
-        next: (data) => {
-          this.colegios.set(data.filter(c => c.estado == 1));
-        },
-        error: (err) => {
-          console.log(err.message);
-        }
+        next: (data) => { this.colegios.set(data.filter(c => c.estado == 1)); }
       });
       this.feriaservice.lista().subscribe({
-        next: (data) => {
-          this.todasFerias = data.filter(f => f.estado != "Finalizada");
-        },
-        error: (err) => {
-          console.log(err.message);
-        }
+        next: (data) => { this.todasFerias = data.filter(f => f.estado != "Finalizada"); }
+      });
+      this.clienteservice.lista().subscribe({
+        next: (data) => { this.clientes.set(data.filter(c => c.estado == 1)); }
       });
     } else {
       this.ventaservice.detalles(this.id).subscribe({
-        next: (data) => {
-          this.detalles.set(data);
-        },
-        error: (err) => {
-          console.log(err.message);
-        }
+        next: (data) => { this.detalles.set(data); }
       });
       this.pagoservice.lista().subscribe({
         next: (data) => {
           let p = data.find(x => x.venta.idVenta == this.id);
-          if (p != null) {
-            this.pago.set(p);
-          }
-        },
-        error: (err) => {
-          console.log(err.message);
+          if (p != null) this.pago.set(p);
         }
       });
+      this.cargarComprobantes();
     }
+  }
+
+  cargarComprobantes() {
+    this.comprobantesunat.porVenta(this.id).subscribe({
+      next: (data) => { this.comprobantes.set(data); }
+    });
   }
 
   cambiarColegio() {
@@ -105,12 +107,7 @@ export class Detalleventa implements OnInit {
       return;
     }
     this.convenioservice.listarPorColegio(idColegio).subscribe({
-      next: (data) => {
-        this.convenios.set(data);
-      },
-      error: (err) => {
-        console.log(err.message);
-      }
+      next: (data) => { this.convenios.set(data); }
     });
   }
 
@@ -123,12 +120,7 @@ export class Detalleventa implements OnInit {
       return;
     }
     this.inventarioservice.listarPorFeria(idFeria).subscribe({
-      next: (data) => {
-        this.stockFeria.set(data.filter(x => x.stockActual > 0));
-      },
-      error: (err) => {
-        console.log(err.message);
-      }
+      next: (data) => { this.stockFeria.set(data.filter(x => x.stockActual > 0)); }
     });
   }
 
@@ -160,10 +152,7 @@ export class Detalleventa implements OnInit {
 
   cantidadEnCarrito(idTexto: number) {
     let item = this.carrito().find(x => x.idTexto == idTexto);
-    if (item == null) {
-      return 0;
-    }
-    return item.cantidad;
+    return item == null ? 0 : item.cantidad;
   }
 
   agregar() {
@@ -171,18 +160,9 @@ export class Detalleventa implements OnInit {
     let cantidad = Number($("#cantidad").val());
     let item = this.stockFeria().find(x => x.texto.idTexto == idTexto);
 
-    if (item == null) {
-      alert("Seleccione un libro");
-      return;
-    }
-    if (!Number.isInteger(cantidad) || cantidad <= 0) {
-      alert("Ingrese una cantidad válida");
-      return;
-    }
-    if (cantidad > this.stockLibro()) {
-      alert("Stock insuficiente en la feria. Disponible: " + this.stockLibro());
-      return;
-    }
+    if (item == null) { alert("Seleccione un libro"); return; }
+    if (!Number.isInteger(cantidad) || cantidad <= 0) { alert("Ingrese una cantidad válida"); return; }
+    if (cantidad > this.stockLibro()) { alert("Stock insuficiente en la feria. Disponible: " + this.stockLibro()); return; }
 
     let lista = [...this.carrito()];
     let existe = lista.find(x => x.idTexto == idTexto);
@@ -211,43 +191,36 @@ export class Detalleventa implements OnInit {
 
   total() {
     let suma = 0;
-    for (let item of this.carrito()) {
-      suma = suma + item.subtotal;
-    }
+    for (let item of this.carrito()) suma += item.subtotal;
     return suma;
   }
 
   totalDetalles() {
     let suma = 0;
-    for (let item of this.detalles()) {
-      suma = suma + item.subtotal;
-    }
+    for (let item of this.detalles()) suma += item.subtotal;
     return suma;
   }
 
   cambiarMetodo() {
     this.metodo.set(String($("#metodoPago").val()));
-    if (this.metodo() == "Efectivo") {
-      $("#codigoOperacion").val("");
-    }
+    if (this.metodo() == "Efectivo") $("#codigoOperacion").val("");
   }
 
   guardar() {
     let idColegio = Number($("#idColegio").val());
     let idFeria = Number($("#idFeria").val());
+    let tipoComp = String($("#tipoComprobante").val() ?? "03");
+    let idCliente = Number($("#idCliente").val() ?? 1);
     let metodoPago = String($("#metodoPago").val());
     let codigo = String($("#codigoOperacion").val() ?? "").trim();
 
-    if (idColegio == 0 || idFeria == 0) {
-      alert("Seleccione el colegio y la feria");
-      return;
-    }
-    if (this.carrito().length == 0) {
-      alert("Agregue al menos un libro");
-      return;
-    }
-    if (metodoPago != "Efectivo" && codigo == "") {
-      alert("El código de operación es obligatorio para pagos con " + metodoPago);
+    if (idColegio == 0 || idFeria == 0) { alert("Seleccione el colegio y la feria"); return; }
+    if (this.carrito().length == 0) { alert("Agregue al menos un libro"); return; }
+    if (metodoPago != "Efectivo" && codigo == "") { alert("El código de operación es obligatorio para pagos con " + metodoPago); return; }
+
+    let cli = this.clientes().find(c => c.idCliente == idCliente);
+    if (tipoComp == "01" && (cli == null || cli.tipoDocumento.codigo != "6" || cli.numeroDocumento.length != 11)) {
+      alert("Para emitir Factura Electrónica (01) debe seleccionar un cliente con RUC de 11 dígitos");
       return;
     }
 
@@ -255,6 +228,8 @@ export class Detalleventa implements OnInit {
       idColegio: idColegio,
       idUsuario: this.sesion.idUsuario,
       idFeria: idFeria,
+      codigoTipoComprobante: tipoComp,
+      idCliente: idCliente,
       metodoPago: metodoPago,
       codigoOperacion: codigo,
       estadoPago: metodoPago == "Efectivo" ? "Validado" : "Dudoso",
@@ -262,11 +237,7 @@ export class Detalleventa implements OnInit {
     };
 
     let colegio = this.colegios().find(c => c.idColegio == idColegio);
-    let resumen = {
-      nombreColegio: colegio != null ? colegio.nombreColegio : "",
-      carrito: this.carrito(),
-      total: this.total()
-    };
+    let resumen = { nombreColegio: colegio != null ? colegio.nombreColegio : "", carrito: this.carrito(), total: this.total() };
 
     if (!navigator.onLine) {
       this.guardarPendiente(obj, resumen);
@@ -276,19 +247,23 @@ export class Detalleventa implements OnInit {
     this.guardando.set(true);
     this.ventaservice.registrar(obj).subscribe({
       next: (data) => {
-        this.comprobanteservice.generar({
-          numero: data.idVenta,
-          fecha: new Date(data.fechaVenta).toLocaleString(),
-          colegio: resumen.nombreColegio,
-          vendedor: this.sesion.nombres + " " + this.sesion.apellidos,
-          items: resumen.carrito,
-          total: data.montoTotal,
-          metodoPago: metodoPago,
-          codigoOperacion: codigo,
-          estadoPago: obj.estadoPago
+        this.comprobantesunat.porVenta(data.idVenta).subscribe({
+          next: (comps) => {
+            if (comps.length > 0) {
+              let c = comps[0];
+              this.comprobantesunat.detalles(c.idComprobante).subscribe({
+                next: (dets) => {
+                  this.comprobanteservice.generarSunat(c, dets, { metodoPago, codigoOperacion: codigo, estadoPago: obj.estadoPago });
+                  alert("Venta N° " + data.idVenta + " y " + c.numeroCompleto + " aceptados por SUNAT");
+                  this.activeModal.close("ok");
+                }
+              });
+            } else {
+              alert("Venta registrada N° " + data.idVenta);
+              this.activeModal.close("ok");
+            }
+          }
         });
-        alert("Venta registrada N° " + data.idVenta);
-        this.activeModal.close("ok");
       },
       error: (err) => {
         this.guardando.set(false);
@@ -310,11 +285,71 @@ export class Detalleventa implements OnInit {
     this.activeModal.close("pendiente");
   }
 
+  imprimirComprobante(comp: ComprobanteElectronico) {
+    this.comprobantesunat.detalles(comp.idComprobante).subscribe({
+      next: (dets) => {
+        this.comprobanteservice.generarSunat(comp, dets, this.pago());
+      }
+    });
+  }
+
+  comprobantePrincipal() {
+    return this.comprobantes().find(c => c.tipoComprobante.codigo == "01" || c.tipoComprobante.codigo == "03") || null;
+  }
+
+  abrirNota() {
+    this.mostrarFormNota.set(!this.mostrarFormNota());
+    if (this.mostrarFormNota()) {
+      this.cargarMotivos("07");
+    }
+  }
+
+  cargarMotivos(tipo: string) {
+    this.catalogoservice.motivos(tipo).subscribe({
+      next: (data) => { this.motivosNota.set(data); }
+    });
+  }
+
+  cambiarTipoNota() {
+    let tipo = String($("#tipoNota").val() ?? "07");
+    this.cargarMotivos(tipo);
+  }
+
+  emitirNota() {
+    let ref = this.comprobantePrincipal();
+    if (ref == null) return;
+    let tipoNota = String($("#tipoNota").val() ?? "07");
+    let idMotivo = Number($("#idMotivo").val());
+    let sustento = String($("#sustentoNota").val() ?? "").trim();
+    let montoAjuste = String($("#montoAjuste").val() ?? "").trim();
+
+    if (!idMotivo) { alert("Seleccione el motivo SUNAT"); return; }
+
+    this.comprobantesunat.emitirNota({
+      idComprobanteReferencia: ref.idComprobante,
+      tipoNota: tipoNota,
+      idMotivo: idMotivo,
+      sustento: sustento,
+      montoAjuste: montoAjuste
+    }).subscribe({
+      next: (nota) => {
+        this.mostrarFormNota.set(false);
+        this.cargarComprobantes();
+        this.imprimirComprobante(nota);
+        alert(nota.tipoComprobante.descripcion + " " + nota.numeroCompleto + " emitida y aceptada por SUNAT");
+      },
+      error: (err) => { alert(err.error); }
+    });
+  }
+
   imprimir() {
-    let d = this.detalles();
-    if (d.length == 0) {
+    let principal = this.comprobantePrincipal();
+    if (principal != null) {
+      this.imprimirComprobante(principal);
       return;
     }
+    let d = this.detalles();
+    if (d.length == 0) return;
     let p = this.pago();
     this.comprobanteservice.generar({
       numero: this.id,
